@@ -152,7 +152,8 @@
       summary: { guesses: g.length, correct: g.filter((r) => r.correct).length, plays: records.filter((r) => r.type === 'play').length },
       records,
     };
-    App.saveBlob(new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' }), `doodle-libs-research-${new Date().toISOString().slice(0, 10)}.json`);
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return App.saveBlob(new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' }), `doodle-libs-research-${day}.json`);
   }
 
   // ---------------------------------------------------------------- wire up
@@ -161,8 +162,16 @@
   $('labGuess').onclick = () => { Sfx.ctx(); startGuess(); };
   $('labPlay').onclick = () => { Sfx.ctx(); startPlay(sel.value); };
   $('labExport').onclick = exportData;
+  // two-click delete instead of confirm(), which some embeds (like Claude artifacts) ignore
+  let clearArmed = null;
   $('labClear').onclick = () => {
-    if (!confirm('Delete all your saved guesses and answers from this browser?')) return;
+    const b = $('labClear');
+    if (!clearArmed) {
+      b.textContent = '🗑️ Click again to delete everything';
+      clearArmed = setTimeout(() => { clearArmed = null; b.textContent = '🗑️ Clear my data'; }, 4000);
+      return;
+    }
+    clearTimeout(clearArmed); clearArmed = null; b.textContent = '🗑️ Clear my data';
     records = []; try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     updateCount();
   };

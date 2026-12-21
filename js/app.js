@@ -339,17 +339,27 @@
 
   // ---------------------------------------------------------------- downloads
   const slug = () => (state.story.title || 'cartoon').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cartoon';
-  function saveBlob(blob, name) {
+  // Inside a Claude artifact, files are offered through the `downloads` capability
+  // (the sandbox blocks ordinary downloads); everywhere else, a plain download link.
+  const IN_ARTIFACT = !!(window.claude && window.claude.use);
+  let downloads = null;
+  if (IN_ARTIFACT) window.claude.use('downloads').then((d) => { downloads = d; }).catch(() => {});
+  async function saveBlob(blob, name) {
+    if (IN_ARTIFACT) {
+      if (!downloads) return false;
+      try { await downloads.save({ filename: name, data: blob }); return true; } catch (e) { return false; }
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+    return true;
   }
   function toast(msg) { $('toast').textContent = msg; $('toast').hidden = false; }
 
   $('snap').onclick = () => {
-    $('stage').toBlob((b) => { if (b) saveBlob(b, `${slug()}.png`); toast('Picture saved!'); }, 'image/png');
+    $('stage').toBlob(async (b) => { if (b && await saveBlob(b, `${slug()}.png`)) toast('Picture saved!'); else toast('The picture wasn\'t saved.'); }, 'image/png');
   };
 
   $('video').onclick = async () => {
@@ -379,8 +389,8 @@
       $('recBadge').hidden = true;
       S.fixedWidth = null; S.resize(); S.speedMul = speed;
     }
-    saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `${slug()}.${ext}`);
-    toast(`Video saved as ${slug()}.${ext}!`);
+    if (await saveBlob(new Blob(chunks, { type: mime || 'video/webm' }), `${slug()}.${ext}`)) toast(`Video saved as ${slug()}.${ext}!`);
+    else toast('The video wasn\'t saved.');
   };
 
   $('replay').onclick = () => replay();
@@ -391,6 +401,7 @@
   const b64e = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
+  if (IN_ARTIFACT) $('share').hidden = true;
   $('share').onclick = async () => {
     const st = state.story;
     const data = st.custom ? { c: st.custom, t: st.title, a: state.answers } : { s: st.id, a: state.answers };
@@ -415,6 +426,6 @@
     } catch (e) { return false; }
   }
   // small API for js/research.js
-  window.App = Object.assign(window.App || {}, { startStory, show, S, state, esc, saveBlob, buildMenu, storyHtml, stop: () => { state.run++; S.caption = null; } });
+  window.App = Object.assign(window.App || {}, { startStory, show, S, state, esc, saveBlob, toast, buildMenu, storyHtml, stop: () => { state.run++; S.caption = null; } });
   if (!fromHash()) show('menu');
 })();
