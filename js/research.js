@@ -179,7 +179,7 @@
   $('gAI').onclick = () => guess('ai');
   $('gNext').onclick = nextRound;
   $('gReplay').onclick = () => { $('gReplay').hidden = true; const it = game.item; App.startStory(toStory(it.st), answersFrom(it.words), { guess: true, onDone: () => { $('gReplay').hidden = false; } }); };
-  $('gQuit').onclick = () => { App.stop(); $('guess').hidden = true; App.show('labView'); };
+  $('gQuit').onclick = () => { App.stop(); $('guess').hidden = true; App.show(App.SIMPLE ? 'menu' : 'labView'); };
   $('gOrig').onclick = () => {
     const it = game.item;
     $('gText').innerHTML = storyText(it.st, it.st.blanks.map((b) => b.original), 'orig');

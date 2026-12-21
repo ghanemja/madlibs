@@ -130,7 +130,20 @@
     }
   }
   $('mkWrite').onclick = openEditor;
-  $('pathLab').onclick = () => show('labView');
+  // Simple mode (the Claude artifact, or ?simple): just the two games, no settings or extras.
+  const SIMPLE = !!window.DOODLE_SIMPLE || /[?&]simple\b/.test(location.search);
+  if (SIMPLE) {
+    document.body.classList.add('simple');
+    document.querySelector('.hero h1').textContent = 'What do you want to play?';
+    document.querySelectorAll('.backlink').forEach((b) => { b.textContent = '← Back'; });
+    document.querySelector('.hero p').textContent = 'Mad Libs that draw themselves.';
+    document.querySelector('#pathLab h2').textContent = 'Human or AI?';
+    document.querySelector('#pathLab p').textContent = 'Real people and an AI filled in the same stories. Can you tell which is which?';
+    document.querySelector('#pathLab .path-go').textContent = 'Play →';
+    document.querySelector('#pathMaker p').textContent = 'Make up the words and watch every one come to life.';
+    document.querySelector('#pathMaker .path-go').textContent = 'Make one →';
+  }
+  $('pathLab').onclick = () => (SIMPLE && $('labGuess') ? $('labGuess').click() : show('labView'));
   $('pathMaker').onclick = () => show('makerView');
   document.querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => show(b.dataset.back); });
   $('mkRandom').onclick = () => startStory(Util.pick(STORIES));
@@ -395,7 +408,7 @@
 
   $('replay').onclick = () => replay();
   $('again').onclick = () => startStory(state.story);
-  $('newStory').onclick = () => { state.run++; S.reset('park'); show(state.story && state.story.funlib ? 'labView' : 'makerView'); };
+  $('newStory').onclick = () => { state.run++; S.reset('park'); show(state.story && state.story.funlib ? (SIMPLE ? 'menu' : 'labView') : 'makerView'); };
 
   // ---------------------------------------------------------------- sharing
   const b64e = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -426,6 +439,6 @@
     } catch (e) { return false; }
   }
   // small API for js/research.js
-  window.App = Object.assign(window.App || {}, { startStory, show, S, state, esc, saveBlob, toast, buildMenu, storyHtml, stop: () => { state.run++; S.caption = null; } });
+  window.App = Object.assign(window.App || {}, { startStory, show, S, state, esc, saveBlob, toast, SIMPLE, buildMenu, storyHtml, stop: () => { state.run++; S.caption = null; } });
   if (!fromHash()) show('menu');
 })();

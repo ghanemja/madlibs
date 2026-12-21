@@ -17,10 +17,9 @@ FILES = ['css/style.css'] + sorted(f'js/{p.name}' for p in (ROOT / 'js').glob('*
         ['data/funlibs.js', 'data/ai_fills.js', 'data/skill_opt.js']
 
 SEARCH = ('Doodle Libs: Mad Libs that draw themselves. Fill in the blanks with your own words and a '
-          'hand-drawn stick-figure cartoon acts out each one as it comes in. Includes a Mad Libs Turing '
-          'test (guess whether a person or an AI filled in a story, using real research data) and a data '
-          'page comparing human and AI word choices. A word game, fill-in-the-blank story maker and '
-          'animated cartoon toy.')
+          'hand-drawn stick-figure cartoon acts out each one as it comes in. Also a Human or AI game: '
+          'guess whether a person or an AI filled in a story, using real research data. A word game, '
+          'fill-in-the-blank story maker and animated cartoon toy.')
 
 # respect the phone's safe areas on the two bands that hold the page's side gutters
 EXTRA_CSS = """<style>
@@ -46,6 +45,7 @@ def build() -> str:
 <meta name="claude:viewport-fit-sides" content="cover">
 {links}
 {EXTRA_CSS}
+<script>window.DOODLE_SIMPLE = true;</script>
 {body.strip()}
 '''
 
