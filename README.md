@@ -77,4 +77,4 @@ Stories live in `js/stories.js`. Blanks are written `[type:key]`, and `{key}` re
 
 ## License
 
-[MIT](LICENSE)
+[MITNC-1.0](LICENSE)
